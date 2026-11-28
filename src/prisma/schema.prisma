@@ -1,0 +1,858 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+  enginePath    = "./prisma/engines/query-engine-linux-musl-arm64-openssl-3.0.x"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator dbml {
+  provider            = "prisma-dbml-generator"
+  output              = "../dbml"
+  outputName          = "myLife-OS-2026-V1.dbml"
+  projectName         = "MyLife-OS-2026-V1"
+  projectDatabaseType = "PostgreSQL"
+  projectNote         = "MyLife-OS-2026-V1 DB Schema"
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+  VIEWER
+
+  @@map("Role")
+}
+
+enum ActionType {
+  CREATE
+  UPDATE
+  DELETE
+  PATCH
+
+  @@map("action_type")
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+
+  @@map("audit_action")
+}
+
+enum BudgetBucket {
+  NEEDS
+  WANTS
+  SAVINGS
+
+  @@map("budget_bucket")
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+
+  @@map("transaction_type")
+}
+
+enum CategoryType {
+  INCOME
+  EXPENSE
+
+  @@map("category_type")
+}
+
+enum RecurrenceInterval {
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+
+  @@map("recurrence_interval")
+}
+
+enum AccountType {
+  CASH
+  BANK
+  E_WALLET
+  SAVINGS
+  OTHER
+
+  @@map("account_type")
+}
+
+enum GoalStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+
+  @@map("goal_status")
+}
+
+enum HabitFrequency {
+  DAILY
+  WEEKLY
+  CUSTOM
+
+  @@map("habit_frequency")
+}
+
+enum MoodType {
+  VERY_HAPPY
+  HAPPY
+  NEUTRAL
+  SAD
+  VERY_SAD
+  STRESSED
+  ANGRY
+  TIRED
+
+  @@map("mood_type")
+}
+
+enum DebtDirection {
+  MONEY_I_OWE
+  MONEY_OWED_TO_ME
+
+  @@map("debt_direction")
+}
+
+enum DebtStatus {
+  ACTIVE
+  PAID
+  CANCELLED
+
+  @@map("debt_status")
+}
+
+enum DocumentStatus {
+  PENDING_ISSUANCE
+  ISSUED
+  EXPIRED
+
+  @@map("document_status")
+}
+
+// ==========================================
+// 01. CORE / USER
+// ==========================================
+
+model user {
+  id               Int       @id @default(autoincrement())
+  email            String    @unique
+  phone            String    @unique
+  password         String
+  firstName        String    @map("first_name")
+  lastName         String    @map("last_name")
+  englishFirstName String?   @map("english_first_name")
+  englishLastName  String?   @map("english_last_name")
+  nationality      String?
+  ethnicGroup      String?
+  religion         String?
+  username         String    @unique
+  role             Role      @default(VIEWER)
+  isActive         Boolean   @default(true) @map("is_active")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamp
+
+  // address
+
+  countryName  String? @map("country_name")
+  provinceName String? @map("province_name")
+  districtName String? @map("district_name")
+  villageName  String? @map("village_name")
+
+  // National ID card
+  idCardNumber     String?         @unique @map("id_card_number")
+  idCardExpiryDate DateTime?       @map("id_card_expiry_date")
+  idCardStatus     DocumentStatus? @map("id_card_status")
+
+  // Passport
+  passportNumber     String?         @unique @map("passport_number")
+  passportExpiryDate DateTime?       @map("passport_expiry_date")
+  passportStatus     DocumentStatus? @map("passport_status")
+
+  // User history
+  userLog userLog[] @relation("UserToUserLog")
+
+  // Settings / profile
+  profile UserProfile? @relation("UserToUserProfile")
+  setting UserSetting? @relation("UserToUserSetting")
+
+  authAccounts Account[] @relation("UserToAccount")
+
+  // Audit
+  auditLogs AuditLog[] @relation("UserToAuditLog")
+
+  // Daily life
+  activityCategories ActivityCategory[] @relation("UserToActivityCategory")
+  activities         Activity[]         @relation("UserToActivity")
+  journals           DailyJournal[]     @relation("UserToDailyJournal")
+  moods              DailyMood[]        @relation("UserToDailyMood")
+
+  // Personal development
+  goals           Goal[]           @relation("UserToGoal")
+  habits          Habit[]          @relation("UserToHabit")
+  learningRecords LearningRecord[] @relation("UserToLearningRecord")
+
+  // Finance
+  financeCategories Category[]         @relation("UserToCategory")
+  financeAccounts   FinanceAccount[]   @relation("UserToFinanceAccount")
+  monthlyBudgets    MonthlyBudget[]    @relation("UserToMonthlyBudget")
+  transactions      Transaction[]      @relation("UserToTransaction")
+  transfers         Transfer[]         @relation("UserToTransfer")
+  recurringExpenses RecurringExpense[] @relation("UserToRecurringExpense")
+  savingsGoals      SavingsGoal[]      @relation("UserToSavingsGoal")
+  debts             Debt[]             @relation("UserToDebt")
+
+  @@index([email])
+  @@map("users")
+}
+
+model userLog {
+  id          Int        @id @default(autoincrement())
+  userId      Int        @map("user_id")
+  action      ActionType
+  changedById Int        @map("changed_by_id")
+  changeDate  DateTime   @default(now()) @map("change_date")
+  oldEmail    String?    @map("old_email")
+  newEmail    String?    @map("new_email")
+  oldPhone    String?    @map("old_phone")
+  newPhone    String?    @map("new_phone")
+  oldRole     Role?      @map("old_role")
+  newRole     Role?      @map("new_role")
+  user        user       @relation("UserToUserLog", fields: [userId], references: [id])
+
+  @@index([userId, changeDate])
+  @@map("user_logs")
+}
+
+model UserProfile {
+  id     Int  @id @default(autoincrement())
+  userId Int  @unique @map("user_id")
+  user   user @relation("UserToUserProfile", fields: [userId], references: [id], onDelete: Cascade)
+
+  // firstName, lastName and phone live on `user`, so they are not repeated here.
+  dateOfBirth DateTime? @map("date_of_birth") @db.Date
+  gender      String?
+  bio         String?
+  avatar      String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("user_profiles")
+}
+
+model UserSetting {
+  id     Int  @id @default(autoincrement())
+  userId Int  @unique @map("user_id")
+  user   user @relation("UserToUserSetting", fields: [userId], references: [id], onDelete: Cascade)
+
+  currencyCode String @default("LAK") @map("currency_code")
+  locale       String @default("lo")
+  timezone     String @default("Asia/Vientiane")
+  dateFormat   String @default("DD/MM/YYYY") @map("date_format")
+  theme        String @default("SYSTEM")
+  weekStartsOn Int    @default(1) @map("week_starts_on")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("user_settings")
+}
+
+model Account {
+  id         Int    @id @default(autoincrement())
+  accountId  String @map("account_id")
+  providerId String @map("provider_id")
+
+  userId Int  @map("user_id")
+  user   user @relation("UserToAccount", fields: [userId], references: [id], onDelete: Cascade)
+
+  accessToken           String?   @map("access_token") @db.Text
+  refreshToken          String?   @map("refresh_token") @db.Text
+  idToken               String?   @map("id_token") @db.Text
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?
+  password              String?   @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("auth_accounts")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String   @db.Text
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+// ==========================================
+// 01b. AUDIT LOG
+// ==========================================
+
+// Immutable history of CREATE / UPDATE / DELETE on important personal data.
+// - entityId is intentionally NOT a foreign key: logs must survive deletion
+//   of the original record.
+// - userId uses SetNull so logs survive even if the user row is removed.
+// - Never write passwords, tokens or secrets into oldData / newData.
+// - Convert BigInt values to strings before saving (JSON cannot hold BigInt).
+
+model AuditLog {
+  id     Int   @id @default(autoincrement())
+  userId Int?  @map("user_id")
+  user   user? @relation("UserToAuditLog", fields: [userId], references: [id], onDelete: SetNull)
+
+  action   AuditAction
+  entity   String
+  entityId String      @map("entity_id")
+
+  oldData       Json?    @map("old_data")
+  newData       Json?    @map("new_data")
+  changedFields String[] @default([]) @map("changed_fields")
+  description   String?  @db.Text
+
+  ipAddress String? @map("ip_address")
+  userAgent String? @map("user_agent")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@index([userId, action, createdAt])
+  @@index([userId, entity, createdAt])
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}
+
+// ==========================================
+// 02. DAILY LIFE / ACTIVITY TIMELINE
+// ==========================================
+
+model ActivityCategory {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToActivityCategory", fields: [userId], references: [id], onDelete: Cascade)
+
+  name      String
+  icon      String?
+  color     String?
+  sortOrder Int     @default(0) @map("sort_order")
+  isActive  Boolean @default(true) @map("is_active")
+
+  activities Activity[] @relation("ActivityCategoryToActivity")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, name])
+  @@index([userId, isActive])
+  @@map("activity_categories")
+}
+
+model Activity {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToActivity", fields: [userId], references: [id], onDelete: Cascade)
+
+  categoryId Int?              @map("category_id")
+  category   ActivityCategory? @relation("ActivityCategoryToActivity", fields: [categoryId], references: [id], onDelete: SetNull)
+
+  title       String
+  description String? @db.Text
+  location    String?
+
+  startAt  DateTime  @map("start_at")
+  endAt    DateTime? @map("end_at")
+  isAllDay Boolean   @default(false) @map("is_all_day")
+
+  color       String?
+  isCompleted Boolean @default(false) @map("is_completed")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, startAt])
+  @@index([categoryId])
+  @@map("activities")
+}
+
+model DailyJournal {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToDailyJournal", fields: [userId], references: [id], onDelete: Cascade)
+
+  date       DateTime @db.Date
+  title      String?
+  content    String   @db.Text
+  highlights String?  @db.Text
+  gratitude  String?  @db.Text
+  lessons    String?  @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, date])
+  @@map("daily_journals")
+}
+
+model DailyMood {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToDailyMood", fields: [userId], references: [id], onDelete: Cascade)
+
+  date DateTime @db.Date
+  mood MoodType
+  note String?  @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, date])
+  @@map("daily_moods")
+}
+
+// ==========================================
+// 03. PERSONAL DEVELOPMENT
+// ==========================================
+
+model Goal {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToGoal", fields: [userId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String?    @db.Text
+  status      GoalStatus @default(NOT_STARTED)
+
+  startDate   DateTime? @map("start_date") @db.Date
+  targetDate  DateTime? @map("target_date") @db.Date
+  completedAt DateTime? @map("completed_at")
+
+  progress Int @default(0)
+
+  progressLogs GoalProgressLog[] @relation("GoalToGoalProgressLog")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, status])
+  @@map("goals")
+}
+
+// History of progress changes. Goal.progress only keeps the latest value.
+
+model GoalProgressLog {
+  id     Int  @id @default(autoincrement())
+  goalId Int  @map("goal_id")
+  goal   Goal @relation("GoalToGoalProgressLog", fields: [goalId], references: [id], onDelete: Cascade)
+
+  previousProgress Int         @map("previous_progress")
+  progress         Int
+  status           GoalStatus?
+  note             String?     @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([goalId, createdAt])
+  @@map("goal_progress_logs")
+}
+
+model Habit {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToHabit", fields: [userId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?        @db.Text
+  icon        String?
+  frequency   HabitFrequency @default(DAILY)
+
+  targetCount Int     @default(1) @map("target_count")
+  isActive    Boolean @default(true) @map("is_active")
+
+  startDate DateTime  @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+
+  logs HabitLog[] @relation("HabitToHabitLog")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, isActive])
+  @@map("habits")
+}
+
+model HabitLog {
+  id      Int   @id @default(autoincrement())
+  habitId Int   @map("habit_id")
+  habit   Habit @relation("HabitToHabitLog", fields: [habitId], references: [id], onDelete: Cascade)
+
+  date      DateTime @db.Date
+  completed Boolean  @default(true)
+  count     Int      @default(1)
+  note      String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([habitId, date])
+  @@map("habit_logs")
+}
+
+model LearningRecord {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToLearningRecord", fields: [userId], references: [id], onDelete: Cascade)
+
+  title       String
+  topic       String?
+  description String?  @db.Text
+  resourceUrl String?  @map("resource_url")
+  learnedAt   DateTime @default(now()) @map("learned_at")
+
+  durationMinutes Int? @map("duration_minutes")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, learnedAt])
+  @@map("learning_records")
+}
+
+// ==========================================
+// 04. PERSONAL FINANCE
+// ==========================================
+
+// Financial accounts: cash, bank, e-wallet, savings.
+
+model FinanceAccount {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToFinanceAccount", fields: [userId], references: [id], onDelete: Cascade)
+
+  name         String
+  type         AccountType @default(CASH)
+  currencyCode String      @default("LAK") @map("currency_code")
+
+  openingBalance BigInt  @default(0) @map("opening_balance")
+  note           String?
+
+  isDefault Boolean @default(false) @map("is_default")
+  isActive  Boolean @default(true) @map("is_active")
+
+  transactions      Transaction[]      @relation("FinanceAccountToTransaction")
+  sentTransfers     Transfer[]         @relation("TransferFromAccount")
+  receivedTransfers Transfer[]         @relation("TransferToAccount")
+  recurringExpenses RecurringExpense[] @relation("FinanceAccountToRecurringExpense")
+  debtPayments      DebtPayment[]      @relation("FinanceAccountToDebtPayment")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, isActive])
+  @@map("finance_accounts")
+}
+
+// Income / expense categories.
+
+model Category {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToCategory", fields: [userId], references: [id], onDelete: Cascade)
+
+  name   String
+  type   CategoryType
+  bucket BudgetBucket?
+
+  icon     String?
+  color    String?
+  isShared Boolean @default(false) @map("is_shared")
+  isActive Boolean @default(true) @map("is_active")
+
+  transactions      Transaction[]      @relation("CategoryToTransaction")
+  recurringExpenses RecurringExpense[] @relation("CategoryToRecurringExpense")
+  budgets           CategoryBudget[]   @relation("CategoryToCategoryBudget")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, name, type])
+  @@index([userId, type])
+  @@map("finance_categories")
+}
+
+// Monthly budget configuration.
+
+model MonthlyBudget {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToMonthlyBudget", fields: [userId], references: [id], onDelete: Cascade)
+
+  month Int
+  year  Int
+
+  plannedIncomeAmount BigInt @default(0) @map("planned_income_amount")
+
+  needsRatio   Int @default(40) @map("needs_ratio")
+  wantsRatio   Int @default(30) @map("wants_ratio")
+  savingsRatio Int @default(30) @map("savings_ratio")
+
+  categoryBudgets CategoryBudget[] @relation("MonthlyBudgetToCategoryBudget")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, month, year])
+  @@index([userId, year])
+  @@map("monthly_budgets")
+}
+
+model CategoryBudget {
+  id Int @id @default(autoincrement())
+
+  monthlyBudgetId Int           @map("monthly_budget_id")
+  monthlyBudget   MonthlyBudget @relation("MonthlyBudgetToCategoryBudget", fields: [monthlyBudgetId], references: [id], onDelete: Cascade)
+
+  categoryId Int      @map("category_id")
+  category   Category @relation("CategoryToCategoryBudget", fields: [categoryId], references: [id], onDelete: Cascade)
+
+  plannedAmount BigInt @map("planned_amount")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([monthlyBudgetId, categoryId])
+  @@map("category_budgets")
+}
+
+// Actual income and expense records.
+
+model Transaction {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToTransaction", fields: [userId], references: [id], onDelete: Cascade)
+
+  accountId Int            @map("account_id")
+  account   FinanceAccount @relation("FinanceAccountToTransaction", fields: [accountId], references: [id], onDelete: Restrict)
+
+  categoryId Int?      @map("category_id")
+  category   Category? @relation("CategoryToTransaction", fields: [categoryId], references: [id], onDelete: SetNull)
+
+  type   TransactionType
+  bucket BudgetBucket?
+
+  amount BigInt
+  note   String? @db.Text
+
+  // Full bill information for shared expenses.
+  totalBillAmount BigInt? @map("total_bill_amount")
+  sharedWith      String? @map("shared_with")
+  isSettled       Boolean @default(true) @map("is_settled")
+
+  transactionAt DateTime @default(now()) @map("transaction_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  debtPayment  DebtPayment?         @relation("TransactionToDebtPayment")
+  recurringLog RecurringExpenseLog? @relation("TransactionToRecurringExpenseLog")
+
+  @@index([userId, transactionAt])
+  @@index([accountId, transactionAt])
+  @@index([categoryId])
+  @@index([type, transactionAt])
+  @@map("transactions")
+}
+
+// Transfer between two of your own accounts.
+// A transfer is NOT income or expense.
+
+model Transfer {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToTransfer", fields: [userId], references: [id], onDelete: Cascade)
+
+  fromAccountId Int            @map("from_account_id")
+  fromAccount   FinanceAccount @relation("TransferFromAccount", fields: [fromAccountId], references: [id], onDelete: Restrict)
+
+  toAccountId Int            @map("to_account_id")
+  toAccount   FinanceAccount @relation("TransferToAccount", fields: [toAccountId], references: [id], onDelete: Restrict)
+
+  amount BigInt
+  note   String?
+
+  transferredAt DateTime @default(now()) @map("transferred_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, transferredAt])
+  @@index([fromAccountId])
+  @@index([toAccountId])
+  @@map("transfers")
+}
+
+// Scheduled recurring income/expenses.
+// This model stores the schedule, not the generated transaction.
+
+model RecurringExpense {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToRecurringExpense", fields: [userId], references: [id], onDelete: Cascade)
+
+  title  String
+  type   TransactionType @default(EXPENSE)
+  amount BigInt
+  bucket BudgetBucket    @default(NEEDS)
+
+  categoryId Int?      @map("category_id")
+  category   Category? @relation("CategoryToRecurringExpense", fields: [categoryId], references: [id], onDelete: SetNull)
+
+  accountId Int?            @map("account_id")
+  account   FinanceAccount? @relation("FinanceAccountToRecurringExpense", fields: [accountId], references: [id], onDelete: SetNull)
+
+  interval RecurrenceInterval @default(MONTHLY)
+
+  startDate       DateTime  @map("start_date") @db.Date
+  endDate         DateTime? @map("end_date") @db.Date
+  nextDueAt       DateTime  @map("next_due_at")
+  lastGeneratedAt DateTime? @map("last_generated_at")
+
+  sharedWith String? @map("shared_with")
+  isActive   Boolean @default(true) @map("is_active")
+
+  logs RecurringExpenseLog[] @relation("RecurringExpenseToRecurringExpenseLog")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, isActive, nextDueAt])
+  @@map("recurring_expenses")
+}
+
+// One row per generated occurrence of a recurring schedule.
+// The unique (recurringExpenseId, dueAt) prevents duplicate generation.
+
+model RecurringExpenseLog {
+  id Int @id @default(autoincrement())
+
+  recurringExpenseId Int              @map("recurring_expense_id")
+  recurringExpense   RecurringExpense @relation("RecurringExpenseToRecurringExpenseLog", fields: [recurringExpenseId], references: [id], onDelete: Cascade)
+
+  transactionId Int?         @unique @map("transaction_id")
+  transaction   Transaction? @relation("TransactionToRecurringExpenseLog", fields: [transactionId], references: [id], onDelete: SetNull)
+
+  dueAt       DateTime @map("due_at")
+  generatedAt DateTime @default(now()) @map("generated_at")
+
+  @@unique([recurringExpenseId, dueAt])
+  @@map("recurring_expense_logs")
+}
+
+// Savings targets.
+
+model SavingsGoal {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToSavingsGoal", fields: [userId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String? @db.Text
+
+  targetAmount BigInt    @map("target_amount")
+  targetDate   DateTime? @map("target_date") @db.Date
+
+  contributions SavingsContribution[] @relation("SavingsGoalToSavingsContribution")
+
+  isCompleted Boolean @default(false) @map("is_completed")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, isCompleted])
+  @@map("savings_goals")
+}
+
+model SavingsContribution {
+  id Int @id @default(autoincrement())
+
+  savingsGoalId Int         @map("savings_goal_id")
+  savingsGoal   SavingsGoal @relation("SavingsGoalToSavingsContribution", fields: [savingsGoalId], references: [id], onDelete: Cascade)
+
+  amount        BigInt
+  note          String?
+  contributedAt DateTime @default(now()) @map("contributed_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([savingsGoalId, contributedAt])
+  @@map("savings_contributions")
+}
+
+// Debt tracking.
+
+model Debt {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  user   user @relation("UserToDebt", fields: [userId], references: [id], onDelete: Cascade)
+
+  direction  DebtDirection
+  personName String        @map("person_name")
+
+  title       String?
+  description String? @db.Text
+
+  principalAmount BigInt    @map("principal_amount")
+  dueDate         DateTime? @map("due_date") @db.Date
+
+  status DebtStatus @default(ACTIVE)
+
+  payments DebtPayment[] @relation("DebtToDebtPayment")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, status])
+  @@map("debts")
+}
+
+model DebtPayment {
+  id Int @id @default(autoincrement())
+
+  debtId Int  @map("debt_id")
+  debt   Debt @relation("DebtToDebtPayment", fields: [debtId], references: [id], onDelete: Cascade)
+
+  accountId Int            @map("account_id")
+  account   FinanceAccount @relation("FinanceAccountToDebtPayment", fields: [accountId], references: [id], onDelete: Restrict)
+
+  transactionId Int         @unique @map("transaction_id")
+  transaction   Transaction @relation("TransactionToDebtPayment", fields: [transactionId], references: [id], onDelete: Restrict)
+
+  amount BigInt
+  paidAt DateTime @default(now()) @map("paid_at")
+  note   String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([debtId, paidAt])
+  @@map("debt_payments")
+}

@@ -107,16 +107,339 @@ enum HabitFrequency {
 }
 
 enum MoodType {
+  // ==========================================
+  // 1. ອາລົມ & ຮາໆ (Faces, Hearts & Funny Vibes)
+  // ==========================================
+  // 1.1 ຮາ / ຕະຫຼົກ / ແຊບ
+  LAUGH_TEARS
+  ROLLING_LAUGH
+  GRINNING_SQUINT
   VERY_HAPPY
-  HAPPY
+  BEAMING
+  WINK
+  SWEAT_SMILE
+  ZANY_SILLY
+  WINK_TONGUE
+  TONGUE_OUT
+  CLOWN
+  MONKEY_SEE_NO_EVIL
+  MONKEY_HEAR_NO_EVIL
+  MONKEY_SPEAK_NO_EVIL
+  GHOST
+  ALIEN
+  ROBOT
+  POOP
+  MELTING_FACE
+  SALUTING_FACE
+
+  // 1.2 ຮັກ / ຫົວໃຈ / ອິນເລີບ
+  RED_HEART
+  TWO_HEARTS
+  SPARKLING_HEART
+  GROWING_HEART
+  BEATING_HEART
+  REVOLVING_HEARTS
+  HEART_ARROW
+  HEART_GIFT
+  HEART_EYES_FACE
+  SMILING_HEARTS
+  FACE_BLOWING_KISS
+  HEART_CAT
+  HEART_HANDS
+  LOVE_LETTER
+  ROSE
+  TULIP
+  BOUQUET
+
+  // 1.3 ຕື່ນເຕັ້ນ / ໄອເດຍແຕກ / ເທ່
+  STAR_STRUCK
+  FIRE
+  HIGH_VOLTAGE
+  SPARKLES_HYPE
+  COLLISION_IDEA
+  EXPLODING_HEAD
+  BRAIN
+  COOL_SUNGLASSES
+  PARTING_FACE
+  PARTY_POPPER
+  ROCKET
+  TROPHY
+  FLEXED_BICEPS
+  OK_HAND
+  RAISING_HANDS
+
+  // 1.4 ປົກກະຕິ / ງົງ / ເມື່ອຍ / ຄຽດ
   NEUTRAL
-  SAD
-  VERY_SAD
-  STRESSED
-  ANGRY
-  TIRED
+  EXPRESSIONLESS
+  EYE_ROLL
+  SMIRKING
+  UNAMUSED
+  WOOZY_CONFUSED
+  CONFUSED_FACE
+  DIAGONAL_MOUTH
+  THINKING
+  SHUSHING
+  SLEEPING
+  YAWNING
+  SLEEPY_FACE
+  TIRED_FACE
+  PERSEVERING
+  CONFOUNDED
+  FEARFUL
+  ANXIOUS_SWEAT
+  SCREAMING_FEAR
+
+  // 1.5 ເສົ້າ / ໃຈຮ້າຍ / ວິນຍານຫຼຸດ
+  PENSIVE_SAD
+  DISAPPOINTED
+  WORRIED
+  CRYING
+  LOUDLY_CRYING
+  ENRAGED
+  SYMBOLS_MOUTH_ANGRY
+  HUFFING_ANGRY
+  BROKEN_HEART
+  SKULL_DEAD
+  HEADSTONE
+  CLOUD_RAIN_SAD
+  THUNDER_RAIN_SAD
+
+  // ==========================================
+  // 2. ເພງ, ສຽງ & ການແຕ່ງເພງ (Music & Songwriting)
+  // ==========================================
+  MUSICAL_NOTE
+  MUSICAL_NOTES
+  MUSICAL_SCORE
+  MUSICAL_KEYBOARD
+  GUITAR
+  DRUM
+  SAXOPHONE
+  TRUMPET
+  VIOLIN
+  ACCORDION
+  MICROPHONE
+  HEADPHONE
+  RADIO
+  STUDIO_MICROPHONE
+  LEVEL_SLIDER
+  CONTROL_KNOBS
+  DVD
+  OPTICAL_DISC
+  VIDEOCASSETTE
+  SPEAKER_HIGH_VOLUME
+  SPEAKER_LOW_VOLUME
+  LOUDSPEAKER
+  MEGAHONE
+  MIRROR_BALL
+  CRESCENT_MOON
+  STAR
+  SPARKLES_MUSIC
+  DIZZY_STAR
+  NIGHT_WITH_STARS
+  MILKY_WAY
+  CANDLE
+  WINE_GLASS
+  HOT_BEVERAGE
+  CLOUD_RAIN_MUSIC
+
+  // ==========================================
+  // 3. ຂຽນໂຄດ, ຄອມພິວເຕີ & ໂປຣເຈັກ (Coding & Tech)
+  // ==========================================
+  LAPTOP
+  DESKTOP_COMPUTER
+  KEYBOARD
+  COMPUTER_MOUSE
+  MOBILE_PHONE
+  WATCH
+  HAMMER_AND_WRENCH
+  WRENCH
+  GEAR
+  NUT_AND_BOLT
+  ALEMBIC_LAB
+  DNA
+  ANTENNA_BARS
+  ELECTRIC_PLUG
+  FLOPPY_DISK
+  CD_STORAGE
+  OPEN_FILE_FOLDER
+  FILE_FOLDER
+  MEMO
+  PUSHPIN
+  ROUND_PUSHPIN
+  COMPASS
+  WORLD_MAP
+  BAR_CHART
+  CHART_INCREASING
+  CHART_DECREASING
+  CHECK_MARK_BUTTON
+  CROSS_MARK
+  WARNING
+  STOP_SIGN
+  COUNTERCLOCKWISE_ARROWS
+  HOURGLASS_FLOWING
+  STOPWATCH
+
+  // ==========================================
+  // 4. ຊີວິດປະຈຳວັນ, ການເດີນທາງ & ການກິນ (Daily Life, Travel & Food)
+  // ==========================================
+  // 4.1 ທຳມະຊາດ & ດອກໄມ້
+  CHERRY_BLOSSOM
+  HIBISCUS
+  SUNFLOWER
+  BLOSSOM
+  TULIP_FLOWER
+  SEEDLING
+  HERB
+  FOUR_LEAF_CLOVER
+  EVERGREEN_TREE
+  DECIDUOUS_TREE
+  PALM_TREE
+  CACTUS
+  SHEAF_OF_RICE
+  FALLEN_LEAF
+  MAPLE_LEAF
+  MUSHROOM
+  WATER_WAVE
+  MOUNTAIN_SNOW
+  SUNRISE_OVER_MOUNTAIN
+  SUNRISE
+  SUN
+  SUN_BEHIND_SMALL_CLOUD
+  SUN_BEHIND_CLOUD
+  RAINBOW
+
+  // 4.2 ການເດີນທາງ & ສະຖານທີ່
+  MOTORCYCLE
+  AUTOMOBILE
+  TAXI
+  BUS
+  AIRPLANE
+  LOCOMOTIVE
+  BICYCLE
+  FUEL_PUMP
+  HOUSE
+  HOUSE_WITH_GARDEN
+  OFFICE_BUILDING
+  SCHOOL
+  CAMPING
+  BEACH_WITH_UMBRELLA
+  MOUNTAIN
+  JAPANESE_CASTLE
+  SHINTO_SHRINE
+  STATUE_OF_LIBERTY
+
+  // 4.3 ອາຫານ & ເຄື່ອງດື່ມ
+  STEAMING_BOWL
+  POT_OF_FOOD
+  CURRY_RICE
+  COOKED_RICE
+  RICE_BALL
+  SUSHI
+  FRIED_SHRIMP
+  DUMPLING
+  ODEN
+  HAMBURGER
+  PIZZA
+  FRENCH_FRIES
+  POULTRY_LEG
+  MEAT_ON_BONE
+  EGG
+  PANCAKES
+  CROISSANT
+  BREAD
+  GREEN_SALAD
+  SHAVED_ICE
+  SOFT_ICE_CREAM
+  SHORTCAKE
+  DOUGHNUT
+  COOKIE
+  CHOCOLATE_BAR
+  CANDY
+  BUBBLE_TEA
+  COFFEE_CUP
+  TEACUP_WITHOUT_HANDLE
+  CUP_WITH_STRAW
+  BEER_MUG
+  CLINKING_BEER_MUGS
+  CLINKING_GLASSES
+
+  // ==========================================
+  // 5. ທ່າທາງ & ສັນຍາລັກ (Gestures & Symbols)
+  // ==========================================
+  THUMBS_UP
+  THUMBS_DOWN
+  CLAPPING_HANDS
+  RAISED_HANDS_GESTURE
+  HANDSHAKE
+  FOLDED_HANDS
+  CROSSED_FINGERS
+  VICTORY_HAND
+  LOVE_YOU_GESTURE
+  SIGN_OF_THE_HORNS
+  WAVING_HAND
+  HAND_WITH_FINGERS_SPLAYED
+  RAISED_HAND
+  VULCAN_SALUTE
+  BACKHAND_INDEX_POINTING_RIGHT
+  BACKHAND_INDEX_POINTING_LEFT
+  BACKHAND_INDEX_POINTING_UP
+  BACKHAND_INDEX_POINTING_DOWN
+  INDEX_POINTING_UP
+  LIGHT_BULB
+  KEY
+  LOCKED
+  UNLOCKED
+  BELL
+  BELL_WITH_SLASH
+  PIN_MARK
+  DIRECT_HIT
+  PUZZLE_PIECE
+  GAME_DIE
+  CHESS_PAWN
+  HOURGLASS_NOT_DONE
+  HOURGLASS_DONE
+  CALENDAR
+  SPIRAL_CALENDAR
 
   @@map("mood_type")
+}
+
+enum SongStatus {
+  IDEA
+  WRITING
+  RECORDING
+  FINISHED
+
+  @@map("song_status")
+}
+
+enum SongLanguage {
+  LO
+  EN
+  TH
+  HMN
+  OTHER
+
+  @@map("song_language")
+}
+
+enum ListeningStatus {
+  PLAYING
+  PAUSED
+  COMPLETED
+  SKIPPED
+  STOPPED
+
+  @@map("listening_status")
+}
+
+enum AudioKind {
+  DEMO
+  RECORDING
+  MASTER
+  INSTRUMENTAL
+
+  @@map("audio_kind")
 }
 
 enum DebtDirection {
@@ -166,7 +489,6 @@ model user {
   deletedAt        DateTime? @map("deleted_at") @db.Timestamp
 
   // address
-
   countryName  String? @map("country_name")
   provinceName String? @map("province_name")
   districtName String? @map("district_name")
@@ -205,6 +527,12 @@ model user {
   habits          Habit[]          @relation("UserToHabit")
   learningRecords LearningRecord[] @relation("UserToLearningRecord")
 
+  // Music / songwriting
+  songs              Song[]             @relation("UserToSong")
+  songAudios         SongAudio[]        @relation("UserToSongAudio")
+  playlists          Playlist[]         @relation("UserToPlaylist")
+  listeningHistories ListeningHistory[] @relation("UserToListeningHistory")
+
   // Finance
   financeCategories Category[]         @relation("UserToCategory")
   financeAccounts   FinanceAccount[]   @relation("UserToFinanceAccount")
@@ -242,7 +570,6 @@ model UserProfile {
   userId Int  @unique @map("user_id")
   user   user @relation("UserToUserProfile", fields: [userId], references: [id], onDelete: Cascade)
 
-  // firstName, lastName and phone live on `user`, so they are not repeated here.
   dateOfBirth DateTime? @map("date_of_birth") @db.Date
   gender      String?
   bio         String?
@@ -312,13 +639,6 @@ model Verification {
 // 01b. AUDIT LOG
 // ==========================================
 
-// Immutable history of CREATE / UPDATE / DELETE on important personal data.
-// - entityId is intentionally NOT a foreign key: logs must survive deletion
-//   of the original record.
-// - userId uses SetNull so logs survive even if the user row is removed.
-// - Never write passwords, tokens or secrets into oldData / newData.
-// - Convert BigInt values to strings before saving (JSON cannot hold BigInt).
-
 model AuditLog {
   id     Int   @id @default(autoincrement())
   userId Int?  @map("user_id")
@@ -326,7 +646,7 @@ model AuditLog {
 
   action   AuditAction
   entity   String
-  entityId String      @map("entity_id")
+  entityId Int         @map("entity_id")
 
   oldData       Json?    @map("old_data")
   newData       Json?    @map("new_data")
@@ -409,8 +729,9 @@ model DailyJournal {
   gratitude  String?  @db.Text
   lessons    String?  @db.Text
 
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  journalSongs JournalSong[] @relation("DailyJournalToJournalSong")
 
   @@unique([userId, date])
   @@map("daily_journals")
@@ -459,8 +780,6 @@ model Goal {
   @@index([userId, status])
   @@map("goals")
 }
-
-// History of progress changes. Goal.progress only keeps the latest value.
 
 model GoalProgressLog {
   id     Int  @id @default(autoincrement())
@@ -540,10 +859,167 @@ model LearningRecord {
 }
 
 // ==========================================
-// 04. PERSONAL FINANCE
+// 04. MUSIC / SONGWRITING
 // ==========================================
 
-// Financial accounts: cash, bank, e-wallet, savings.
+model Song {
+  id     String @id @default(cuid())
+  userId Int    @map("user_id")
+  user   user   @relation("UserToSong", fields: [userId], references: [id], onDelete: Cascade)
+
+  title       String
+  language    SongLanguage @default(LO)
+  status      SongStatus   @default(IDEA)
+  genre       String?
+  mood        MoodType?
+  bpm         Int?
+  musicKey    String?      @map("music_key")
+  description String?      @db.Text
+  coverUrl    String?      @map("cover_url")
+  isFavorite  Boolean      @default(false) @map("is_favorite")
+
+  versions           SongVersion[]      @relation("SongToSongVersion")
+  audios             SongAudio[]        @relation("SongToSongAudio")
+  journals           JournalSong[]      @relation("SongToJournalSong")
+  listeningHistories ListeningHistory[] @relation("SongToListeningHistory")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, status])
+  @@index([userId, updatedAt])
+  @@map("songs")
+}
+
+model SongVersion {
+  id     String @id @default(cuid())
+  songId String @map("song_id")
+  song   Song   @relation("SongToSongVersion", fields: [songId], references: [id], onDelete: Cascade)
+
+  versionNumber Int     @map("version_number")
+  lyrics        String  @db.Text
+  note          String? @db.Text
+
+  audios SongAudio[] @relation("SongVersionToSongAudio")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([songId, versionNumber])
+  @@map("song_versions")
+}
+
+model SongAudio {
+  id     String @id @default(cuid())
+  userId Int    @map("user_id")
+  user   user   @relation("UserToSongAudio", fields: [userId], references: [id], onDelete: Cascade)
+
+  songId String @map("song_id")
+  song   Song   @relation("SongToSongAudio", fields: [songId], references: [id], onDelete: Cascade)
+
+  versionId String?      @map("version_id")
+  version   SongVersion? @relation("SongVersionToSongAudio", fields: [versionId], references: [id], onDelete: SetNull)
+
+  kind  AudioKind @default(DEMO)
+  title String?
+
+  fileName        String  @map("file_name")
+  storageKey      String  @unique @map("storage_key")
+  mimeType        String  @map("mime_type")
+  sizeBytes       BigInt  @map("size_bytes")
+  durationSeconds Int?    @map("duration_seconds")
+  isPrimary       Boolean @default(false) @map("is_primary")
+
+  playlistItems PlaylistItem[] @relation("SongAudioToPlaylistItem")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([songId])
+  @@index([userId, createdAt])
+  @@map("song_audios")
+}
+
+model Playlist {
+  id     String @id @default(cuid())
+  userId Int    @map("user_id")
+  user   user   @relation("UserToPlaylist", fields: [userId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String? @db.Text
+
+  items PlaylistItem[] @relation("PlaylistToPlaylistItem")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, name])
+  @@map("playlists")
+}
+
+model PlaylistItem {
+  id String @id @default(cuid())
+
+  playlistId String   @map("playlist_id")
+  playlist   Playlist @relation("PlaylistToPlaylistItem", fields: [playlistId], references: [id], onDelete: Cascade)
+
+  audioId String    @map("audio_id")
+  audio   SongAudio @relation("SongAudioToPlaylistItem", fields: [audioId], references: [id], onDelete: Cascade)
+
+  position Int
+  addedAt  DateTime @default(now()) @map("added_at")
+
+  @@unique([playlistId, audioId])
+  @@index([playlistId, position])
+  @@map("playlist_items")
+}
+
+model JournalSong {
+  journalId Int          @map("journal_id")
+  journal   DailyJournal @relation("DailyJournalToJournalSong", fields: [journalId], references: [id], onDelete: Cascade)
+
+  songId String @map("song_id")
+  song   Song   @relation("SongToJournalSong", fields: [songId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([journalId, songId])
+  @@index([songId])
+  @@map("journal_songs")
+}
+
+model ListeningHistory {
+  id Int @id @default(autoincrement())
+
+  userId Int  @map("user_id")
+  user   user @relation("UserToListeningHistory", fields: [userId], references: [id], onDelete: Cascade)
+
+  songId String @map("song_id")
+  song   Song   @relation("SongToListeningHistory", fields: [songId], references: [id], onDelete: Cascade)
+
+  // Playback information
+  status         ListeningStatus @default(PLAYING)
+  startedAt      DateTime        @default(now()) @map("started_at")
+  endedAt        DateTime?       @map("ended_at")
+  lastPosition   Int             @default(0) @map("last_position")
+  duration       Int             @default(0)
+  completionRate Float           @default(0) @map("completion_rate")
+
+  // Additional information
+  source   String? // LIBRARY, PLAYLIST, JOURNAL
+  sourceId String? @map("source_id")
+  device   String? // WEB, MOBILE, DESKTOP
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, startedAt])
+  @@index([songId, startedAt])
+  @@index([status])
+  @@map("listening_histories")
+}
+
+// ==========================================
+// 05. PERSONAL FINANCE
+// ==========================================
 
 model FinanceAccount {
   id     Int  @id @default(autoincrement())
@@ -573,8 +1049,6 @@ model FinanceAccount {
   @@map("finance_accounts")
 }
 
-// Income / expense categories.
-
 model Category {
   id     Int  @id @default(autoincrement())
   userId Int  @map("user_id")
@@ -600,8 +1074,6 @@ model Category {
   @@index([userId, type])
   @@map("finance_categories")
 }
-
-// Monthly budget configuration.
 
 model MonthlyBudget {
   id     Int  @id @default(autoincrement())
@@ -645,8 +1117,6 @@ model CategoryBudget {
   @@map("category_budgets")
 }
 
-// Actual income and expense records.
-
 model Transaction {
   id     Int  @id @default(autoincrement())
   userId Int  @map("user_id")
@@ -664,7 +1134,6 @@ model Transaction {
   amount BigInt
   note   String? @db.Text
 
-  // Full bill information for shared expenses.
   totalBillAmount BigInt? @map("total_bill_amount")
   sharedWith      String? @map("shared_with")
   isSettled       Boolean @default(true) @map("is_settled")
@@ -683,9 +1152,6 @@ model Transaction {
   @@index([type, transactionAt])
   @@map("transactions")
 }
-
-// Transfer between two of your own accounts.
-// A transfer is NOT income or expense.
 
 model Transfer {
   id     Int  @id @default(autoincrement())
@@ -710,9 +1176,6 @@ model Transfer {
   @@index([toAccountId])
   @@map("transfers")
 }
-
-// Scheduled recurring income/expenses.
-// This model stores the schedule, not the generated transaction.
 
 model RecurringExpense {
   id     Int  @id @default(autoincrement())
@@ -749,9 +1212,6 @@ model RecurringExpense {
   @@map("recurring_expenses")
 }
 
-// One row per generated occurrence of a recurring schedule.
-// The unique (recurringExpenseId, dueAt) prevents duplicate generation.
-
 model RecurringExpenseLog {
   id Int @id @default(autoincrement())
 
@@ -764,11 +1224,11 @@ model RecurringExpenseLog {
   dueAt       DateTime @map("due_at")
   generatedAt DateTime @default(now()) @map("generated_at")
 
+  createdAt DateTime @default(now()) @map("created_at")
+
   @@unique([recurringExpenseId, dueAt])
   @@map("recurring_expense_logs")
 }
-
-// Savings targets.
 
 model SavingsGoal {
   id     Int  @id @default(autoincrement())
@@ -807,8 +1267,6 @@ model SavingsContribution {
   @@index([savingsGoalId, contributedAt])
   @@map("savings_contributions")
 }
-
-// Debt tracking.
 
 model Debt {
   id     Int  @id @default(autoincrement())

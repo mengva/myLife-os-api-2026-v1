@@ -19,7 +19,7 @@ export const createAuditLog = async ({
   actorId?: number;
   action: AuditAction;
   entity: string;
-  entityId: string | number;
+  entityId: number;
   oldData?: Prisma.InputJsonValue | null;
   newData?: Prisma.InputJsonValue | null;
   description?: string;
@@ -28,7 +28,7 @@ export const createAuditLog = async ({
     userId: actorId,
     action,
     entity,
-    entityId: String(entityId),
+    entityId,
     oldData: oldData ?? undefined,
     newData: newData ?? undefined,
     description,
@@ -75,7 +75,7 @@ export const getAuditLogs = async (req: Request) => {
     const search = req.query.search.trim();
     where.OR = [
       { entity: { contains: search, mode: "insensitive" } },
-      { entityId: { contains: search, mode: "insensitive" } },
+      // { entityId: { contains: search, mode: "insensitive" } },
       { description: { contains: search, mode: "insensitive" } },
     ];
   }

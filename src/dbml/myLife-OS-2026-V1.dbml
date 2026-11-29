@@ -47,6 +47,10 @@ Table users {
   goals goals [not null]
   habits habits [not null]
   learningRecords learning_records [not null]
+  songs songs [not null]
+  songAudios song_audios [not null]
+  playlists playlists [not null]
+  listeningHistories listening_histories [not null]
   financeCategories finance_categories [not null]
   financeAccounts finance_accounts [not null]
   monthlyBudgets monthly_budgets [not null]
@@ -134,7 +138,7 @@ Table audit_logs {
   user users
   action AuditAction [not null]
   entity String [not null]
-  entityId String [not null]
+  entityId Int [not null]
   oldData Json
   newData Json
   changedFields String[] [not null]
@@ -192,6 +196,7 @@ Table daily_journals {
   lessons String
   createdAt DateTime [default: `now()`, not null]
   updatedAt DateTime [not null]
+  journalSongs journal_songs [not null]
 
   indexes {
     (userId, date) [unique]
@@ -282,6 +287,123 @@ Table learning_records {
   resourceUrl String
   learnedAt DateTime [default: `now()`, not null]
   durationMinutes Int
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table songs {
+  id String [pk]
+  userId Int [not null]
+  user users [not null]
+  title String [not null]
+  language SongLanguage [not null, default: 'LO']
+  status SongStatus [not null, default: 'IDEA']
+  genre String
+  mood MoodType
+  bpm Int
+  musicKey String
+  description String
+  coverUrl String
+  isFavorite Boolean [not null, default: false]
+  versions song_versions [not null]
+  audios song_audios [not null]
+  journals journal_songs [not null]
+  listeningHistories listening_histories [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table song_versions {
+  id String [pk]
+  songId String [not null]
+  song songs [not null]
+  versionNumber Int [not null]
+  lyrics String [not null]
+  note String
+  audios song_audios [not null]
+  createdAt DateTime [default: `now()`, not null]
+
+  indexes {
+    (songId, versionNumber) [unique]
+  }
+}
+
+Table song_audios {
+  id String [pk]
+  userId Int [not null]
+  user users [not null]
+  songId String [not null]
+  song songs [not null]
+  versionId String
+  version song_versions
+  kind AudioKind [not null, default: 'DEMO']
+  title String
+  fileName String [not null]
+  storageKey String [unique, not null]
+  mimeType String [not null]
+  sizeBytes BigInt [not null]
+  durationSeconds Int
+  isPrimary Boolean [not null, default: false]
+  playlistItems playlist_items [not null]
+  createdAt DateTime [default: `now()`, not null]
+}
+
+Table playlists {
+  id String [pk]
+  userId Int [not null]
+  user users [not null]
+  name String [not null]
+  description String
+  items playlist_items [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+
+  indexes {
+    (userId, name) [unique]
+  }
+}
+
+Table playlist_items {
+  id String [pk]
+  playlistId String [not null]
+  playlist playlists [not null]
+  audioId String [not null]
+  audio song_audios [not null]
+  position Int [not null]
+  addedAt DateTime [default: `now()`, not null]
+
+  indexes {
+    (playlistId, audioId) [unique]
+  }
+}
+
+Table journal_songs {
+  journalId Int [not null]
+  journal daily_journals [not null]
+  songId String [not null]
+  song songs [not null]
+  createdAt DateTime [default: `now()`, not null]
+
+  indexes {
+    (journalId, songId) [pk]
+  }
+}
+
+Table listening_histories {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  songId String [not null]
+  song songs [not null]
+  status ListeningStatus [not null, default: 'PLAYING']
+  startedAt DateTime [default: `now()`, not null]
+  endedAt DateTime
+  lastPosition Int [not null, default: 0]
+  duration Int [not null, default: 0]
+  completionRate Float [not null, default: 0]
+  source String
+  sourceId String
+  device String
   createdAt DateTime [default: `now()`, not null]
   updatedAt DateTime [not null]
 }
@@ -431,6 +553,7 @@ Table recurring_expense_logs {
   transaction transactions
   dueAt DateTime [not null]
   generatedAt DateTime [default: `now()`, not null]
+  createdAt DateTime [default: `now()`, not null]
 
   indexes {
     (recurringExpenseId, dueAt) [unique]
@@ -556,14 +679,296 @@ Enum HabitFrequency {
 }
 
 Enum MoodType {
+  LAUGH_TEARS
+  ROLLING_LAUGH
+  GRINNING_SQUINT
   VERY_HAPPY
-  HAPPY
+  BEAMING
+  WINK
+  SWEAT_SMILE
+  ZANY_SILLY
+  WINK_TONGUE
+  TONGUE_OUT
+  CLOWN
+  MONKEY_SEE_NO_EVIL
+  MONKEY_HEAR_NO_EVIL
+  MONKEY_SPEAK_NO_EVIL
+  GHOST
+  ALIEN
+  ROBOT
+  POOP
+  MELTING_FACE
+  SALUTING_FACE
+  RED_HEART
+  TWO_HEARTS
+  SPARKLING_HEART
+  GROWING_HEART
+  BEATING_HEART
+  REVOLVING_HEARTS
+  HEART_ARROW
+  HEART_GIFT
+  HEART_EYES_FACE
+  SMILING_HEARTS
+  FACE_BLOWING_KISS
+  HEART_CAT
+  HEART_HANDS
+  LOVE_LETTER
+  ROSE
+  TULIP
+  BOUQUET
+  STAR_STRUCK
+  FIRE
+  HIGH_VOLTAGE
+  SPARKLES_HYPE
+  COLLISION_IDEA
+  EXPLODING_HEAD
+  BRAIN
+  COOL_SUNGLASSES
+  PARTING_FACE
+  PARTY_POPPER
+  ROCKET
+  TROPHY
+  FLEXED_BICEPS
+  OK_HAND
+  RAISING_HANDS
   NEUTRAL
-  SAD
-  VERY_SAD
-  STRESSED
-  ANGRY
-  TIRED
+  EXPRESSIONLESS
+  EYE_ROLL
+  SMIRKING
+  UNAMUSED
+  WOOZY_CONFUSED
+  CONFUSED_FACE
+  DIAGONAL_MOUTH
+  THINKING
+  SHUSHING
+  SLEEPING
+  YAWNING
+  SLEEPY_FACE
+  TIRED_FACE
+  PERSEVERING
+  CONFOUNDED
+  FEARFUL
+  ANXIOUS_SWEAT
+  SCREAMING_FEAR
+  PENSIVE_SAD
+  DISAPPOINTED
+  WORRIED
+  CRYING
+  LOUDLY_CRYING
+  ENRAGED
+  SYMBOLS_MOUTH_ANGRY
+  HUFFING_ANGRY
+  BROKEN_HEART
+  SKULL_DEAD
+  HEADSTONE
+  CLOUD_RAIN_SAD
+  THUNDER_RAIN_SAD
+  MUSICAL_NOTE
+  MUSICAL_NOTES
+  MUSICAL_SCORE
+  MUSICAL_KEYBOARD
+  GUITAR
+  DRUM
+  SAXOPHONE
+  TRUMPET
+  VIOLIN
+  ACCORDION
+  MICROPHONE
+  HEADPHONE
+  RADIO
+  STUDIO_MICROPHONE
+  LEVEL_SLIDER
+  CONTROL_KNOBS
+  DVD
+  OPTICAL_DISC
+  VIDEOCASSETTE
+  SPEAKER_HIGH_VOLUME
+  SPEAKER_LOW_VOLUME
+  LOUDSPEAKER
+  MEGAHONE
+  MIRROR_BALL
+  CRESCENT_MOON
+  STAR
+  SPARKLES_MUSIC
+  DIZZY_STAR
+  NIGHT_WITH_STARS
+  MILKY_WAY
+  CANDLE
+  WINE_GLASS
+  HOT_BEVERAGE
+  CLOUD_RAIN_MUSIC
+  LAPTOP
+  DESKTOP_COMPUTER
+  KEYBOARD
+  COMPUTER_MOUSE
+  MOBILE_PHONE
+  WATCH
+  HAMMER_AND_WRENCH
+  WRENCH
+  GEAR
+  NUT_AND_BOLT
+  ALEMBIC_LAB
+  DNA
+  ANTENNA_BARS
+  ELECTRIC_PLUG
+  FLOPPY_DISK
+  CD_STORAGE
+  OPEN_FILE_FOLDER
+  FILE_FOLDER
+  MEMO
+  PUSHPIN
+  ROUND_PUSHPIN
+  COMPASS
+  WORLD_MAP
+  BAR_CHART
+  CHART_INCREASING
+  CHART_DECREASING
+  CHECK_MARK_BUTTON
+  CROSS_MARK
+  WARNING
+  STOP_SIGN
+  COUNTERCLOCKWISE_ARROWS
+  HOURGLASS_FLOWING
+  STOPWATCH
+  CHERRY_BLOSSOM
+  HIBISCUS
+  SUNFLOWER
+  BLOSSOM
+  TULIP_FLOWER
+  SEEDLING
+  HERB
+  FOUR_LEAF_CLOVER
+  EVERGREEN_TREE
+  DECIDUOUS_TREE
+  PALM_TREE
+  CACTUS
+  SHEAF_OF_RICE
+  FALLEN_LEAF
+  MAPLE_LEAF
+  MUSHROOM
+  WATER_WAVE
+  MOUNTAIN_SNOW
+  SUNRISE_OVER_MOUNTAIN
+  SUNRISE
+  SUN
+  SUN_BEHIND_SMALL_CLOUD
+  SUN_BEHIND_CLOUD
+  RAINBOW
+  MOTORCYCLE
+  AUTOMOBILE
+  TAXI
+  BUS
+  AIRPLANE
+  LOCOMOTIVE
+  BICYCLE
+  FUEL_PUMP
+  HOUSE
+  HOUSE_WITH_GARDEN
+  OFFICE_BUILDING
+  SCHOOL
+  CAMPING
+  BEACH_WITH_UMBRELLA
+  MOUNTAIN
+  JAPANESE_CASTLE
+  SHINTO_SHRINE
+  STATUE_OF_LIBERTY
+  STEAMING_BOWL
+  POT_OF_FOOD
+  CURRY_RICE
+  COOKED_RICE
+  RICE_BALL
+  SUSHI
+  FRIED_SHRIMP
+  DUMPLING
+  ODEN
+  HAMBURGER
+  PIZZA
+  FRENCH_FRIES
+  POULTRY_LEG
+  MEAT_ON_BONE
+  EGG
+  PANCAKES
+  CROISSANT
+  BREAD
+  GREEN_SALAD
+  SHAVED_ICE
+  SOFT_ICE_CREAM
+  SHORTCAKE
+  DOUGHNUT
+  COOKIE
+  CHOCOLATE_BAR
+  CANDY
+  BUBBLE_TEA
+  COFFEE_CUP
+  TEACUP_WITHOUT_HANDLE
+  CUP_WITH_STRAW
+  BEER_MUG
+  CLINKING_BEER_MUGS
+  CLINKING_GLASSES
+  THUMBS_UP
+  THUMBS_DOWN
+  CLAPPING_HANDS
+  RAISED_HANDS_GESTURE
+  HANDSHAKE
+  FOLDED_HANDS
+  CROSSED_FINGERS
+  VICTORY_HAND
+  LOVE_YOU_GESTURE
+  SIGN_OF_THE_HORNS
+  WAVING_HAND
+  HAND_WITH_FINGERS_SPLAYED
+  RAISED_HAND
+  VULCAN_SALUTE
+  BACKHAND_INDEX_POINTING_RIGHT
+  BACKHAND_INDEX_POINTING_LEFT
+  BACKHAND_INDEX_POINTING_UP
+  BACKHAND_INDEX_POINTING_DOWN
+  INDEX_POINTING_UP
+  LIGHT_BULB
+  KEY
+  LOCKED
+  UNLOCKED
+  BELL
+  BELL_WITH_SLASH
+  PIN_MARK
+  DIRECT_HIT
+  PUZZLE_PIECE
+  GAME_DIE
+  CHESS_PAWN
+  HOURGLASS_NOT_DONE
+  HOURGLASS_DONE
+  CALENDAR
+  SPIRAL_CALENDAR
+}
+
+Enum SongStatus {
+  IDEA
+  WRITING
+  RECORDING
+  FINISHED
+}
+
+Enum SongLanguage {
+  LO
+  EN
+  TH
+  HMN
+  OTHER
+}
+
+Enum ListeningStatus {
+  PLAYING
+  PAUSED
+  COMPLETED
+  SKIPPED
+  STOPPED
+}
+
+Enum AudioKind {
+  DEMO
+  RECORDING
+  MASTER
+  INSTRUMENTAL
 }
 
 Enum DebtDirection {
@@ -612,6 +1017,30 @@ Ref: habits.userId > users.id [delete: Cascade]
 Ref: habit_logs.habitId > habits.id [delete: Cascade]
 
 Ref: learning_records.userId > users.id [delete: Cascade]
+
+Ref: songs.userId > users.id [delete: Cascade]
+
+Ref: song_versions.songId > songs.id [delete: Cascade]
+
+Ref: song_audios.userId > users.id [delete: Cascade]
+
+Ref: song_audios.songId > songs.id [delete: Cascade]
+
+Ref: song_audios.versionId > song_versions.id [delete: Set Null]
+
+Ref: playlists.userId > users.id [delete: Cascade]
+
+Ref: playlist_items.playlistId > playlists.id [delete: Cascade]
+
+Ref: playlist_items.audioId > song_audios.id [delete: Cascade]
+
+Ref: journal_songs.journalId > daily_journals.id [delete: Cascade]
+
+Ref: journal_songs.songId > songs.id [delete: Cascade]
+
+Ref: listening_histories.userId > users.id [delete: Cascade]
+
+Ref: listening_histories.songId > songs.id [delete: Cascade]
 
 Ref: finance_accounts.userId > users.id [delete: Cascade]
 

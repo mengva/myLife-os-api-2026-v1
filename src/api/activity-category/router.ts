@@ -17,35 +17,35 @@ router.post(
   "/",
   authenticate,
   valResult,
-  createActivityCategoryController
+  createActivityCategoryController,
 );
 router.get(
   "/",
   authenticate,
   valResult,
-  getActivityCategoriesController
+  getActivityCategoriesController,
 );
 router.get(
   "/:id",
   authenticate,
-  getActivityCategoryByIdController
+  getActivityCategoryByIdController,
 );
 router.put(
   "/:id",
   authenticate,
   valResult,
-  updateActivityCategoryController
+  updateActivityCategoryController,
 );
 router.delete(
   "/:id",
   authenticate,
-  deleteActivityCategoryController
+  deleteActivityCategoryController,
 );
 router.patch(
   "/:id/toggle-active",
   authenticate,
   valResult,
-  toggleActivityCategoryActiveController
+  toggleActivityCategoryActiveController,
 );
 
 export default router;

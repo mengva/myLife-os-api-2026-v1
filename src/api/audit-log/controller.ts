@@ -11,7 +11,7 @@ export const getAuditLogsController = async (req: Request, res: Response) => {
     const status = typeof error === "object" && error !== null && "status" in error
       ? Number(error.status)
       : StatusCodes.INTERNAL_SERVER_ERROR;
-    if (status >= StatusCodes.INTERNAL_SERVER_ERROR) logger.error(error);
+    if (status >= StatusCodes.INTERNAL_SERVER_ERROR) { logger.error(error); }
     res.status(status).json({
       status: "error",
       message: error instanceof Error ? error.message : "Failed to fetch activity history",

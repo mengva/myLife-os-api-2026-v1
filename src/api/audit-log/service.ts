@@ -59,7 +59,7 @@ export const getAuditLogs = async (req: Request) => {
     Object.assign(error, { status: StatusCodes.BAD_REQUEST });
     throw error;
   }
-  if (action) where.action = String(action) as AuditAction;
+  if (action) { where.action = String(action) as AuditAction; }
   if (typeof req.query.entity === "string" && req.query.entity) {
     where.entity = { contains: req.query.entity, mode: "insensitive" };
   }
@@ -70,7 +70,7 @@ export const getAuditLogs = async (req: Request) => {
     Object.assign(error, { status: StatusCodes.BAD_REQUEST });
     throw error;
   }
-  if (from || to) where.createdAt = { gte: from, lte: to };
+  if (from || to) { where.createdAt = { gte: from, lte: to }; }
   if (typeof req.query.search === "string" && req.query.search.trim()) {
     const search = req.query.search.trim();
     where.OR = [

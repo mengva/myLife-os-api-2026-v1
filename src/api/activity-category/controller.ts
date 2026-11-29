@@ -25,7 +25,7 @@ export const createActivityCategoryController = async (req: Request, res: Respon
 
     const { name, icon, color, sortOrder, isActive } = req.body;
 
-    const result = await prisma.$transaction(async tx => {
+    const result = await prisma.$transaction(async (tx) => {
       const activityCategory = await tx.activityCategory.create({
         data: {
           name,
@@ -173,7 +173,7 @@ export const updateActivityCategoryController = async (req: Request, res: Respon
       });
     }
 
-    const result = await prisma.$transaction(async tx => {
+    const result = await prisma.$transaction(async (tx) => {
       const updatedCategory = await tx.activityCategory.update({
         where: {
           id: Number(id),
@@ -246,7 +246,7 @@ export const deleteActivityCategoryController = async (req: Request, res: Respon
       });
     }
 
-    const result = await prisma.$transaction(async tx => {
+    const result = await prisma.$transaction(async (tx) => {
       // Audit log
       await tx.auditLog.create({
         data: {
@@ -299,7 +299,7 @@ export const toggleActivityCategoryActiveController = async (req: Request, res: 
       });
     }
 
-    const result = await prisma.$transaction(async tx => {
+    const result = await prisma.$transaction(async (tx) => {
       const updatedCategory = await tx.activityCategory.update({
         where: {
           id: Number(id),

@@ -57,7 +57,7 @@ export const createActivityController = async (req: Request, res: Response) => {
 
     const now = new Date();
 
-    const result = await prisma.$transaction(async tx => {
+    const result = await prisma.$transaction(async (tx) => {
       const activity = await tx.activity.create({
         data: {
           title,
@@ -85,7 +85,7 @@ export const createActivityController = async (req: Request, res: Response) => {
       });
 
       return res.status(201).json({ status: "success", data: activity });
-    })
+    });
 
     return result;
 
